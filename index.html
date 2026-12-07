@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Acervo Vivo | Digitalização de VHS, Vinil e Fita Cassete em São Paulo</title>
+  <meta name="description" content="Transformamos fitas VHS, discos de vinil e fitas cassete em arquivos digitais. Amostra grátis antes de pagar e originais devolvidos intactos." />
+  <!-- Endereço oficial: a cópia no Cloudflare avisa o Google que o site principal é este -->
+  <link rel="canonical" href="https://acervovivodigital.com.br/" />
+
+  <!-- Prévia ao compartilhar no WhatsApp / redes. TROCAR a imagem por uma foto real da bancada (1200x630). -->
+  <meta property="og:title" content="Acervo Vivo | Suas fitas antigas, de volta à tela" />
+  <meta property="og:description" content="VHS, vinil e cassete digitalizados com cuidado. Amostra grátis antes de pagar." />
+  <meta property="og:image" content="https://images.unsplash.com/photo-1475503572774-15a45e5d60b9?auto=format&fit=crop&w=1200&h=630&q=80" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#1C1410" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232B1E17'/%3E%3Crect x='5' y='10' width='22' height='12' rx='2' fill='%23FBF8F0'/%3E%3Ccircle cx='11' cy='16' r='2.6' fill='%232B1E17'/%3E%3Ccircle cx='21' cy='16' r='2.6' fill='%232B1E17'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Nanum+Pen+Script&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+
+  <!-- Marca o documento antes do primeiro paint: sem JS, tudo aparece estático e legível. -->
+  <script>
+    (function (root) {
+      root.classList.add('js');
+      // A abertura aparece uma vez por sessão (com "reduzir movimento", numa versão só de esmaecimento).
+      try {
+        if (sessionStorage.getItem('av-intro')) root.classList.add('intro-seen');
+      } catch (e) { root.classList.add('intro-seen'); }
+      // Rede de segurança: se algo falhar, o conteúdo aparece mesmo assim.
+      setTimeout(function () { root.classList.add('is-ready'); }, 5000);
+    })(document.documentElement);
+  </script>
+
+  <style>
+    /* ==========================================================================
+       IDENTIDADE: a fita da família (mantida do original, refinada)
+       - Óxido: o marrom da fita magnética
+       - Etiqueta: o papel colado na lombada
+       - Caneta: o azul de esferográfica de quem escreveu "Natal 96"
+       - Gravando: o vermelho do REC, só onde algo está "rodando"
+       Tipografia: Grotesk (voz da marca) + Serif itálica (emoção, editorial)
+       + Mono (contador do videocassete) + Caneta (etiquetas escritas à mão)
+       ========================================================================== */
+    :root {
+      --oxide-0: #140E0B;
+      --oxide: #1C1410;
+      --oxide-2: #2B1E17;
+      --oxide-3: #3B2B21;
+      --oxide-line: rgba(251, 248, 240, .12);
+      --paper: #EEEBE3;
+      --paper-2: #E5E1D7;
+      --label: #FBF8F0;
+      --ink: #1F1A17;
+      --ink-2: #514841;
+      --ink-3: #7A7069;
+      --line: #D5CFC3;
+      --pen: #2A45B0;
+      --pen-dark: #1F3489;
+      --pen-soft: #E3E7F6;
+      --pen-light: #B4C2FF;
+      --rec: #E0412F;
+      --ok: #2E6B4E;
+      --ok-soft: #E2EFE7;
+      --err: #B9382C;
+      --err-soft: #FBEDEB;
+
+      --sans: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+      --mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+      --hand: 'Nanum Pen Script', 'Segoe Print', cursive;
+
+      /* Curvas do Emil Kowalski: nunca ease-in em UI */
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+      --wrap: 1280px;
+      --gutter: 32px;
+      --head-h: 72px;
+
+      interpolate-size: allow-keywords; /* permite animar o acordeão até "auto" */
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--head-h) + 16px); }
+    body {
+      font-family: var(--sans);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      color: var(--ink);
+      background: var(--paper);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    button { font: inherit; color: inherit; }
+    ::selection { background: var(--pen); color: #fff; }
+
+    :focus-visible { outline: 2px solid var(--pen); outline-offset: 3px; border-radius: 6px; }
+    .on-dark :focus-visible, .on-dark:focus-visible { outline-color: var(--pen-light); }
+
+    /* Grão de película: estático, barato, dá matéria ao papel */
+    body::after {
+      content: ""; position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: .07; mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+
+    h1, h2, h3 { font-weight: 800; letter-spacing: -0.03em; line-height: 1.02; text-wrap: balance; }
+    h2 { font-size: clamp(2.3rem, 5.2vw, 4.6rem); letter-spacing: -0.04em; }
+    h3 { font-size: 1.3rem; letter-spacing: -0.015em; line-height: 1.25; }
+    p { text-wrap: pretty; }
+    em, .serif { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+    h1 em, h2 em { letter-spacing: -0.02em; padding-right: .04em; }
+
+    .hand { font-family: var(--hand); font-weight: 400; letter-spacing: 0; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--mono); font-size: .76rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3);
+    }
+    .eyebrow::before { content: ""; width: 22px; height: 1px; background: currentColor; opacity: .6; }
+
+    /* Botões: resposta tátil em todo elemento pressionável */
+    .btn {
+      position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+      padding: 16px 26px; border-radius: 999px; border: 1px solid transparent;
+      font-weight: 700; font-size: 1rem; letter-spacing: -0.005em; text-decoration: none; cursor: pointer;
+      transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform 160ms var(--ease-out);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn .arrow { display: inline-block; transition: transform 240ms var(--ease-out); }
+    .btn-pen { background: var(--pen); color: #fff; }
+    .btn-label { background: var(--label); color: var(--ink); }
+    .btn-ghost-dark { border-color: rgba(251, 248, 240, .28); color: var(--label); }
+    @media (hover: hover) and (pointer: fine) {
+      .btn-pen:hover { background: var(--pen-dark); }
+      .btn-label:hover { background: #fff; }
+      .btn-ghost-dark:hover { border-color: var(--label); }
+      .btn:hover .arrow { transform: translateX(3px); }
+    }
+    .btn svg { flex-shrink: 0; }
+
+    /* ==========================================================================
+       CABEÇALHO: vidro escuro + contador do videocassete (progresso da página)
+       ========================================================================== */
+    .top {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50; color: var(--label);
+      transition: background-color .3s ease, border-color .3s ease, -webkit-backdrop-filter .3s ease, backdrop-filter .3s ease;
+      border-bottom: 1px solid transparent;
+    }
+    .top.is-scrolled {
+      background: rgba(20, 14, 11, .78);
+      -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+      border-color: var(--oxide-line);
+    }
+    .top-in { display: flex; align-items: center; height: var(--head-h); gap: 28px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; flex-shrink: 0; }
+    .brand-tape {
+      width: 40px; height: 25px; border-radius: 4px; background: var(--label);
+      display: flex; align-items: center; justify-content: space-around; padding: 0 6px;
+    }
+    .brand-tape i { width: 9px; height: 9px; border-radius: 50%; background: var(--oxide); display: block; }
+    .brand-name { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.03em; }
+
+    .counter {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--oxide-line); font-family: var(--mono); font-size: .74rem; letter-spacing: .08em;
+      color: rgba(251, 248, 240, .7); font-variant-numeric: tabular-nums;
+    }
+    .counter b { font-weight: 500; color: var(--label); min-width: 7ch; }
+    .counter::before { content: ""; width: 0; height: 0; border-left: 6px solid var(--label); border-top: 4px solid transparent; border-bottom: 4px solid transparent; opacity: .8; }
+
+    .nav-wrap { margin-left: auto; display: flex; align-items: center; gap: 28px; }
+    .nav { display: flex; gap: 26px; list-style: none; }
+    .nav a { position: relative; text-decoration: none; font-size: .93rem; font-weight: 500; color: rgba(251, 248, 240, .72); transition: color .2s ease; }
+    .nav a::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: currentColor;
+      transform: scaleX(0); transform-origin: right; transition: transform 300ms var(--ease-out);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .nav a:hover { color: var(--label); }
+      .nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+    }
+    .top-cta { padding: 11px 20px; font-size: .9rem; }
+    .menu-btn {
+      display: none; margin-left: auto; background: none; border: 1px solid var(--oxide-line); color: var(--label);
+      border-radius: 999px; padding: 9px 18px; font-weight: 600; font-size: .92rem; cursor: pointer;
+      transition: transform 160ms var(--ease-out);
+    }
+    .menu-btn:active { transform: scale(0.95); }
+
+    /* ==========================================================================
+       TOPO
+       ========================================================================== */
+    .hero {
+      position: relative; background: var(--oxide); color: var(--label); overflow: hidden;
+      padding: calc(var(--head-h) + 64px) 0 72px;
+    }
+    .hero::before { /* luz de abajur sobre a bancada */
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(60% 55% at 78% 62%, rgba(180, 110, 60, .20), transparent 70%),
+        radial-gradient(40% 40% at 12% 8%, rgba(180, 194, 255, .06), transparent 70%);
+    }
+    .hero > .wrap { position: relative; }
+
+    .hero-meta {
+      display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: center; margin-bottom: 36px;
+      font-family: var(--mono); font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(251, 248, 240, .55);
+    }
+    .rec { display: inline-flex; align-items: center; gap: 8px; color: var(--label); }
+    .rec::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--rec); box-shadow: 0 0 0 4px rgba(224, 65, 47, .18); animation: blink 2s steps(1, end) infinite; }
+    @keyframes blink { 50% { opacity: .25; } }
+
+    .hero-title { font-size: clamp(2.5rem, 7.8vw, 7.6rem); line-height: .93; letter-spacing: -0.05em; margin-bottom: 52px; }
+    .hero-title .line { display: block; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; }
+    .hero-title .line > span { display: inline-block; white-space: nowrap; }
+    .hero-title em { color: var(--pen-light); }
+
+    .hero-grid { display: grid; grid-template-columns: 4.4fr 7.6fr; gap: 56px; align-items: end; }
+    .hero-grid > * { min-width: 0; }
+    .hero-copy { padding-bottom: 8px; }
+    .hero-lead { font-size: 1.16rem; line-height: 1.55; color: rgba(251, 248, 240, .74); max-width: 36ch; margin-bottom: 32px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 40px; }
+    .hero-promise { list-style: none; display: grid; gap: 0; border-top: 1px solid var(--oxide-line); }
+    .hero-promise li {
+      display: grid; grid-template-columns: 34px 1fr; align-items: baseline; padding: 13px 0;
+      border-bottom: 1px solid var(--oxide-line); font-size: .96rem; color: rgba(251, 248, 240, .8);
+    }
+    .hero-promise li span { font-family: var(--mono); font-size: .72rem; color: rgba(251, 248, 240, .4); letter-spacing: .06em; }
+
+    /* Player: o objeto principal da página */
+    .deck { display: flex; flex-direction: column; gap: 18px; }
+    .player {
+      position: relative; background: linear-gradient(180deg, #120d0a, #0b0806); border-radius: 18px; padding: 12px;
+      box-shadow: 0 50px 90px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.06) inset, 0 1px 0 rgba(255,255,255,.08) inset;
+    }
+    .screen { position: relative; aspect-ratio: 16 / 11; border-radius: 10px; overflow: hidden; background: #000; user-select: none; touch-action: pan-y; }
+    .media { position: absolute; inset: 0; }
+    .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .layer-before { position: absolute; inset: 0; clip-path: inset(0 50% 0 0); }
+    .layer-before img { filter: saturate(.45) sepia(.35) contrast(.82) brightness(1.05) blur(1.4px); transform: translateX(3px) scale(1.02); }
+    .layer-before::before {
+      content: ""; position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(90deg, rgba(255,40,40,.08), rgba(40,90,255,.08)); mix-blend-mode: screen;
+    }
+    .layer-before::after {
+      content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background:
+        linear-gradient(180deg, transparent 72%, rgba(255,255,255,.22) 74%, rgba(255,255,255,.05) 77%, transparent 79%),
+        repeating-linear-gradient(180deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px);
+    }
+    .screen::after { /* vinheta de tubo */
+      content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+      box-shadow: inset 0 0 80px rgba(0,0,0,.55); border-radius: inherit;
+    }
+    .osd {
+      position: absolute; z-index: 4; color: #fff; font-family: var(--mono); font-weight: 500; font-size: .76rem;
+      letter-spacing: .1em; text-shadow: 0 1px 2px rgba(0,0,0,.8); pointer-events: none; font-variant-numeric: tabular-nums;
+    }
+    .osd-play { top: 14px; left: 16px; }
+    .osd-play::before { content: ""; display: inline-block; width: 0; height: 0; border-left: 8px solid #fff; border-top: 5px solid transparent; border-bottom: 5px solid transparent; margin-right: 8px; vertical-align: 0; }
+    .osd-date { bottom: 14px; left: 16px; }
+    .osd-after { top: 14px; right: 16px; padding: 4px 8px; border-radius: 4px; background: rgba(0,0,0,.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+    .osd-tc { bottom: 14px; right: 16px; }
+
+    .tracking { /* faixa de tracking que varre a tela ao trocar de fita */
+      position: absolute; left: 0; right: 0; top: 0; height: 16%; z-index: 5; pointer-events: none; opacity: 0;
+      background: linear-gradient(180deg, transparent, rgba(255,255,255,.35) 40%, rgba(255,255,255,.12) 60%, transparent);
+      mix-blend-mode: screen;
+    }
+
+    .divider { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--label); z-index: 6; pointer-events: none; }
+    .divider::after {
+      content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: var(--label) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5' fill='none' stroke='%232B1E17' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 22px no-repeat;
+      box-shadow: 0 6px 20px rgba(0,0,0,.5);
+      transition: transform 200ms var(--ease-out);
+    }
+    .screen.is-dragging .divider::after { transform: translate(-50%, -50%) scale(.92); }
+    .scrub { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; z-index: 7; margin: 0; }
+    .scrub:focus-visible + .divider::after { outline: 3px solid var(--pen-light); outline-offset: 3px; }
+
+    .player-foot {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 14px 6px 4px; font-size: .88rem; color: rgba(251, 248, 240, .55);
+    }
+    .player-foot strong { color: var(--label); font-weight: 600; }
+    .player-title { display: inline-block; }
+    .player-hint { font-family: var(--mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+
+    .tapes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .tape {
+      position: relative; width: 100%; height: 56px; border: 0; cursor: pointer; text-align: left; min-width: 0;
+      background: linear-gradient(180deg, #19120e 0%, #0f0a08 100%);
+      border-radius: 6px; padding: 8px 9px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 8px 18px -10px rgba(0,0,0,.8);
+      transition: transform 300ms var(--ease-out);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tape-label {
+      display: flex; align-items: center; height: 100%; padding: 0 10px;
+      background: var(--label); border-radius: 2px; color: var(--pen);
+      font-family: var(--hand); font-size: 1.35rem; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      background-image: repeating-linear-gradient(180deg, transparent 0 13px, rgba(42,69,176,.08) 13px 14px);
+      transition: box-shadow 200ms ease;
+    }
+    .tape:nth-child(1) { transform: rotate(-1.2deg); }
+    .tape:nth-child(2) { transform: rotate(.8deg); }
+    .tape:nth-child(3) { transform: rotate(-.5deg); }
+    .tape:nth-child(4) { transform: rotate(1.2deg); }
+    .tape:active { transform: scale(.97); }
+    @media (hover: hover) and (pointer: fine) { .tape:hover { transform: translateY(-3px) rotate(0deg); } }
+    .tape[aria-pressed="true"] { transform: translateY(-6px) rotate(0deg); }
+    .tape[aria-pressed="true"] .tape-label { box-shadow: inset 4px 0 0 var(--rec); }
+    .demo-note { font-size: .78rem; color: rgba(251, 248, 240, .4); text-align: right; }
+
+    /* ==========================================================================
+       FAIXA: lombadas de fitas passando (único movimento contínuo da página)
+       ========================================================================== */
+    .shelf { background: var(--oxide-0); color: var(--label); padding: 22px 0; overflow: hidden; border-top: 1px solid var(--oxide-line); }
+    .shelf-track { display: flex; width: max-content; gap: 14px; animation: shelf 70s linear infinite; }
+    .shelf:hover .shelf-track { animation-play-state: paused; }
+    .shelf-track span {
+      flex-shrink: 0; display: inline-flex; align-items: center; height: 44px; padding: 0 22px; border-radius: 3px;
+      background: var(--label); color: var(--pen); font-family: var(--hand); font-size: 1.5rem; line-height: 1; white-space: nowrap;
+      box-shadow: 0 0 0 7px #0f0a08;
+    }
+    .shelf-track span:nth-child(3n) { transform: rotate(-1deg); }
+    .shelf-track span:nth-child(4n) { transform: rotate(.8deg); }
+    @keyframes shelf { to { transform: translateX(-50%); } }
+
+    /* ==========================================================================
+       SEÇÕES
+       ========================================================================== */
+    .section { padding: 140px 0; }
+    .intro { max-width: 760px; margin-bottom: 72px; }
+    .intro .eyebrow { margin-bottom: 22px; }
+    .intro p { color: var(--ink-2); font-size: 1.15rem; margin-top: 22px; max-width: 52ch; }
+    .intro-row { display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: end; margin-bottom: 72px; }
+    .intro-row .intro { margin-bottom: 0; }
+
+    /* Formatos: bento */
+    .formats { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 16px; }
+    .format {
+      position: relative; background: var(--label); border-radius: 22px; padding: 34px 32px 30px;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 1px 0 rgba(0,0,0,.03);
+    }
+    .format-vhs { background: var(--oxide-2); color: var(--label); grid-row: span 2; }
+    .format-vhs::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(70% 50% at 50% 0%, rgba(180, 110, 60, .22), transparent 70%);
+    }
+    .format > * { position: relative; }
+    .format-num { font-family: var(--mono); font-size: .72rem; letter-spacing: .12em; color: var(--ink-3); margin-bottom: 26px; display: flex; justify-content: space-between; }
+    .format-vhs .format-num { color: rgba(251, 248, 240, .45); }
+    .format-art { height: 112px; margin-bottom: 30px; display: flex; align-items: flex-end; }
+    .format-vhs .format-art { height: 200px; justify-content: center; align-items: center; margin: 8px 0 40px; }
+    .format-vhs .format-art svg { width: min(100%, 320px); height: auto; filter: drop-shadow(0 30px 30px rgba(0,0,0,.45)); }
+    .format h3 { font-size: 1.75rem; letter-spacing: -0.03em; margin-bottom: 10px; }
+    .format-vhs h3 { font-size: clamp(2.2rem, 3.4vw, 3rem); letter-spacing: -0.04em; }
+    .format p { color: var(--ink-2); margin-bottom: 20px; }
+    .format-vhs p { color: rgba(251, 248, 240, .72); max-width: 42ch; }
+    .format-media { font-family: var(--hand); font-size: 1.65rem; color: var(--pen); line-height: 1.1; margin-bottom: 22px; }
+    .format-vhs .format-media { color: var(--pen-light); }
+    .format ul { list-style: none; margin-top: auto; border-top: 1px solid var(--line); padding-top: 18px; display: grid; gap: 8px; font-size: .95rem; }
+    .format-vhs ul { border-color: var(--oxide-line); }
+    .format li { display: flex; gap: 10px; }
+    .format li::before { content: "✓"; color: var(--pen); font-weight: 700; }
+    .format-vhs li::before { color: var(--pen-light); }
+    .format-price { margin-top: 24px; font-size: .95rem; color: var(--ink-3); display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .format-price strong { font-size: 2rem; color: var(--ink); font-weight: 800; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+    .format-vhs .format-price { color: rgba(251, 248, 240, .55); }
+    .format-vhs .format-price strong { color: var(--label); font-size: 2.6rem; }
+
+    .format-extra {
+      grid-column: 2 / span 2; background: var(--pen); color: #fff;
+      display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; padding: 28px 32px;
+    }
+    .format-extra p { margin: 0; color: rgba(255,255,255,.82); max-width: 48ch; }
+    .format-extra strong { color: #fff; }
+    .format-extra .btn-label { color: var(--pen-dark); }
+
+    /* Engrenagens: só giram quando a pessoa para em cima (prazer discreto, não ruído) */
+    .reel, .disc { transform-box: fill-box; transform-origin: center; animation: spin 2.6s linear infinite paused; }
+    .disc { animation-duration: 1.8s; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (hover: hover) and (pointer: fine) {
+      .format:hover .reel, .format:hover .disc { animation-play-state: running; }
+    }
+
+    /* Como funciona */
+    .how { background: var(--label); }
+    .steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; position: relative; padding-top: 34px; }
+    .steps::before { content: "";
+      position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--ink); opacity: .9;
+      transform-origin: left center;
+    }
+    .step { position: relative; padding: 0 48px 0 0; }
+    .step + .step { padding-left: 32px; border-left: 1px solid var(--line); }
+    .step-num {
+      display: block; font-family: var(--serif); font-style: italic; font-size: clamp(4.5rem, 8vw, 7.5rem); line-height: .85;
+      color: var(--ink); letter-spacing: -0.04em; margin-bottom: 30px;
+    }
+    .step-num sup { font-family: var(--mono); font-style: normal; font-size: .7rem; letter-spacing: .1em; vertical-align: top; color: var(--ink-3); margin-left: 8px; }
+    .step h3 { font-size: 1.45rem; margin-bottom: 12px; letter-spacing: -0.025em; }
+    .step p { color: var(--ink-2); max-width: 34ch; }
+    .step-time { display: inline-block; margin-top: 20px; font-family: var(--hand); font-size: 1.6rem; color: var(--pen); line-height: 1; }
+
+    /* Orçamento */
+    .quote-grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 80px; align-items: start; }
+    .quote-grid > * { min-width: 0; }
+    .quote-side { position: sticky; top: calc(var(--head-h) + 40px); }
+    .quote-side > p { color: var(--ink-2); font-size: 1.12rem; margin: 22px 0 44px; max-width: 42ch; }
+    .promises { display: grid; gap: 0; border-top: 1px solid var(--line); }
+    .promise { display: grid; grid-template-columns: 44px 1fr; padding: 22px 0; border-bottom: 1px solid var(--line); }
+    .promise-n { font-family: var(--mono); font-size: .74rem; color: var(--pen); letter-spacing: .06em; padding-top: 4px; }
+    .promise h3 { font-size: 1.12rem; margin-bottom: 4px; }
+    .promise p { color: var(--ink-2); font-size: .97rem; }
+
+    .sim {
+      position: relative; background: var(--label); border-radius: 26px; padding: 40px;
+      box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 40px 80px -50px rgba(43,30,23,.5), 0 0 0 1px rgba(43,30,23,.05);
+    }
+    .sim-strip {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: -40px -40px 30px; padding: 14px 40px;
+      border-bottom: 1px dashed var(--line); font-family: var(--mono); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3);
+    }
+    .sim-strip .rec { color: var(--ink-2); }
+    .sim-head h3 { font-size: 2rem; letter-spacing: -0.035em; }
+    .sim-sub { color: var(--ink-2); font-size: .98rem; margin: 6px 0 26px; }
+
+    .sim-items { display: grid; gap: 10px; margin-bottom: 14px; }
+    .sim-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 14px 14px 14px 18px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 1px transparent;
+      transition: box-shadow .2s ease, background-color .2s ease;
+    }
+    .sim-row.has-qty { box-shadow: inset 0 0 0 2px var(--pen); background: #fff; }
+    .sim-info { min-width: 0; }
+    .sim-info strong { display: block; font-size: 1.02rem; }
+    .sim-info span { font-size: .87rem; color: var(--ink-3); }
+
+    .stepper { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .stepper button {
+      width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: #fff;
+      font-size: 1.2rem; font-weight: 600; cursor: pointer; color: var(--ink); line-height: 1;
+      transition: border-color .2s ease, transform 120ms var(--ease-out);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .stepper button:active { transform: scale(.9); }
+    @media (hover: hover) and (pointer: fine) { .stepper button:hover { border-color: var(--ink); } }
+    .stepper input {
+      width: 46px; height: 40px; border: 0; background: transparent; text-align: center;
+      font: 800 1.15rem var(--sans); color: var(--ink); -moz-appearance: textfield; font-variant-numeric: tabular-nums;
+    }
+    .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    .pendrive {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 13px 18px; border-radius: 14px; border: 1px dashed var(--line); margin-bottom: 22px; font-size: .95rem;
+    }
+    .pendrive label { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 500; }
+    .pendrive input { width: 18px; height: 18px; accent-color: var(--pen); }
+    .tag { font-size: .85rem; font-weight: 600; color: var(--ink-3); white-space: nowrap; transition: color .2s ease, background-color .2s ease; }
+    .tag.free { color: var(--ok); background: var(--ok-soft); padding: 3px 10px; border-radius: 999px; }
+
+    /* Régua de desconto: transform, não width */
+    .meter { margin-bottom: 26px; }
+    .meter-bar { position: relative; height: 6px; background: var(--paper-2); border-radius: 999px; overflow: hidden; }
+    .meter-fill { position: absolute; inset: 0; background: var(--pen); border-radius: 999px; transform: scaleX(0); transform-origin: left; transition: transform 450ms var(--ease-out); }
+    .meter-ticks { position: absolute; inset: 0; pointer-events: none; }
+    .meter-ticks i { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--label); }
+    .meter-ticks i:nth-child(1) { left: 50%; }
+    .meter-marks { position: relative; height: 20px; font-family: var(--mono); font-size: .7rem; letter-spacing: .04em; color: var(--ink-3); margin-top: 8px; }
+    .meter-marks span { position: absolute; top: 0; transition: color .2s ease; }
+    .meter-marks span:nth-child(1) { left: 0; }
+    .meter-marks span:nth-child(2) { left: 50%; transform: translateX(-50%); }
+    .meter-marks span:nth-child(3) { right: 0; }
+    .meter-marks span.is-on { color: var(--pen); }
+    .nudge { font-size: .93rem; color: var(--ink-2); margin-top: 8px; }
+    .nudge.unlocked { color: var(--ok); }
+
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding-top: 24px; border-top: 1px solid var(--line); margin-bottom: 24px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: .86rem; font-weight: 600; }
+    .field label .opt { font-weight: 400; color: var(--ink-3); }
+    .field input {
+      width: 100%; padding: 13px 15px; border-radius: 12px; border: 1px solid var(--line); background: #fff;
+      font: 400 1rem var(--sans); color: var(--ink); transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .field input::placeholder { color: #9b928a; }
+    .field input:focus { outline: none; border-color: var(--pen); box-shadow: 0 0 0 4px var(--pen-soft); }
+    .field.has-error input { border-color: var(--err); background: var(--err-soft); }
+    .err { display: none; font-size: .82rem; font-weight: 600; color: var(--err); }
+    .field.has-error .err { display: block; }
+    .field.shake { animation: shake 320ms var(--ease-out); }
+    @keyframes shake { 20% { transform: translateX(-5px); } 45% { transform: translateX(4px); } 70% { transform: translateX(-2px); } }
+
+    .sum { display: grid; gap: 6px; margin-bottom: 24px; }
+    .sum-line { display: flex; justify-content: space-between; font-size: .95rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .sum-line.discount { color: var(--ok); font-weight: 600; }
+    .sum-line[hidden] { display: none; }
+    .sum-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 16px; margin-top: 8px; border-top: 1px solid var(--line); }
+    .sum-total .label { font-weight: 700; }
+    .sum-total .amount { display: inline-block; font-size: clamp(2.2rem, 4vw, 3rem); font-weight: 800; letter-spacing: -0.035em; font-variant-numeric: normal; line-height: 1; }
+    .sim .btn { width: 100%; }
+    .foot-note { margin-top: 14px; text-align: center; font-size: .87rem; color: var(--ink-3); }
+
+    /* Depoimentos (aguardando material real) */
+    .voices { background: var(--paper-2); }
+    .voices-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .voice { background: var(--label); border-radius: 22px; padding: 30px; display: flex; flex-direction: column; gap: 18px; border: 2px dashed var(--line); }
+    .voice blockquote { font-family: var(--serif); font-style: italic; font-size: 1.4rem; line-height: 1.3; color: var(--ink-2); }
+    .voice footer { margin-top: auto; font-size: .92rem; }
+    .voice footer strong { display: block; color: var(--ink); }
+    .voice footer span { color: var(--ink-3); }
+    .placeholder-note { margin-top: 22px; font-size: .9rem; color: var(--ink-3); }
+
+    /* Dúvidas: acordeão com altura animada (Chrome/Edge); nos outros abre direto */
+    .faq-grid { display: grid; grid-template-columns: 0.75fr 1.25fr; gap: 80px; align-items: start; }
+    .faq-grid > * { min-width: 0; }
+    .faq-grid .intro { margin-bottom: 0; position: sticky; top: calc(var(--head-h) + 40px); }
+    .faq { border-top: 1px solid var(--ink); }
+    .faq details { border-bottom: 1px solid var(--line); }
+    .faq summary {
+      list-style: none; cursor: pointer; padding: 28px 0; display: grid; grid-template-columns: 44px 1fr 32px; gap: 16px; align-items: start;
+      font-weight: 700; font-size: 1.18rem; letter-spacing: -0.015em; line-height: 1.35;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq-n { font-family: var(--mono); font-size: .74rem; font-weight: 500; color: var(--ink-3); letter-spacing: .06em; padding-top: 6px; }
+    .faq summary::after {
+      content: ""; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line);
+      background:
+        linear-gradient(var(--ink), var(--ink)) center / 12px 1.5px no-repeat,
+        linear-gradient(var(--ink), var(--ink)) center / 1.5px 12px no-repeat;
+      transition: transform 250ms var(--ease-out), background-color .2s ease, border-color .2s ease;
+    }
+    .faq details[open] summary::after { transform: rotate(45deg); border-color: var(--ink); }
+    @media (hover: hover) and (pointer: fine) { .faq summary:hover::after { border-color: var(--ink); } }
+    .faq details::details-content {
+      block-size: 0; overflow: hidden;
+      transition: block-size 320ms var(--ease-out), content-visibility 320ms allow-discrete;
+    }
+    .faq details[open]::details-content { block-size: auto; }
+    .faq details p { color: var(--ink-2); padding: 0 48px 30px 60px; max-width: 70ch; }
+
+    /* Chamada final */
+    .final { position: relative; background: var(--oxide); color: var(--label); padding: 150px 0 130px; overflow: hidden; }
+    .final::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(50% 60% at 85% 100%, rgba(224, 65, 47, .14), transparent 70%);
+    }
+    .final > .wrap { position: relative; }
+    .final-label {
+      font-family: var(--hand); font-size: 2rem; color: var(--pen); background: var(--label);
+      padding: 8px 20px; border-radius: 3px; transform: rotate(-2deg); display: inline-block; margin-bottom: 36px;
+      box-shadow: 0 10px 24px -12px rgba(0,0,0,.6);
+    }
+    .final h2 { font-size: clamp(2.6rem, 6.6vw, 6.4rem); line-height: .95; letter-spacing: -0.05em; max-width: 16ch; }
+    .final h2 em { color: var(--pen-light); }
+    .final-grid { display: grid; grid-template-columns: 1.3fr .7fr; gap: 56px; align-items: end; margin-top: 48px; }
+    .final-grid > * { min-width: 0; }
+    .final p { color: rgba(251, 248, 240, .72); font-size: 1.15rem; max-width: 46ch; }
+    .final-actions { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+
+    .site-foot { background: var(--oxide); color: rgba(251, 248, 240, .55); padding: 0 0 36px; font-size: .9rem; overflow: hidden; }
+    .wordmark {
+      display: block; font-weight: 800; letter-spacing: -0.065em; line-height: .78; white-space: nowrap;
+      font-size: clamp(4rem, 19.5vw, 17rem); color: var(--oxide-2); margin: 0 0 28px -0.04em; user-select: none;
+    }
+    .wordmark em { color: var(--oxide-3); }
+    .foot-grid { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding-top: 24px; border-top: 1px solid var(--oxide-line); }
+    .site-foot strong { color: var(--label); }
+    .site-foot a { text-decoration: none; transition: color .2s ease; }
+    @media (hover: hover) and (pointer: fine) { .site-foot a:hover { color: var(--label); } }
+    .foot-links { display: flex; gap: 22px; flex-wrap: wrap; }
+
+    /* WhatsApp flutuante */
+    .wa-float {
+      position: fixed; right: 20px; bottom: 20px; z-index: 60;
+      display: inline-flex; align-items: center; gap: 10px; padding: 14px 20px 14px 16px;
+      background: #1F8F4E; color: #fff; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: .95rem;
+      box-shadow: 0 14px 30px -12px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.18);
+      transition: background-color .2s ease, transform 160ms var(--ease-out);
+    }
+    .wa-float:active { transform: scale(.96); }
+
+    /* Aviso quando o cliente toca no botão verde sem ter preenchido o orçamento */
+    .sim-alert {
+      display: flex; gap: 6px; flex-wrap: wrap; align-items: baseline;
+      margin: -4px 0 18px; padding: 14px 16px; border-radius: 14px;
+      background: #E8F4EC; color: #1E5A3A; border: 1px solid #BFE0CB; font-size: .94rem; line-height: 1.45;
+      transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out);
+      @starting-style { opacity: 0; transform: translateY(6px); }
+    }
+    .sim-alert[hidden] { display: none; }
+    .sim-alert strong { color: #14482C; }
+    @media (hover: hover) and (pointer: fine) { .wa-float:hover { background: #18773F; } }
+
+    /* ==========================================================================
+       MOVIMENTO (só com JS; sem JS tudo aparece no lugar)
+       Coreografia do topo, vista uma vez por visita:
+       meta (fade) 0ms · título linha a linha 120/230/320ms · texto 520ms · player 380ms
+       ========================================================================== */
+    @keyframes rise-line { from { transform: translateY(108%); } }
+    @keyframes fade-up { from { opacity: 0; transform: translateY(var(--y, 14px)); } }
+    @keyframes fade { from { opacity: 0; } }
+    @keyframes deck-in { from { opacity: 0; transform: translateY(28px) scale(.985); } }
+
+    .js .hero-meta { animation: fade 600ms ease both; }
+    .js .hero-title .line > span { animation: rise-line 1100ms var(--ease-out) both; }
+    .js .hero-title .line:nth-child(1) > span { animation-delay: 120ms; }
+    .js .hero-title .line:nth-child(2) > span { animation-delay: 230ms; }
+    .js .hero-title .line:nth-child(3) > span { animation-delay: 320ms; }
+    .js .hero-copy { animation: fade-up 800ms var(--ease-out) 520ms both; }
+    .js .deck { animation: deck-in 1100ms var(--ease-out) 380ms both; }
+    .js .wa-float { animation: fade-up 600ms var(--ease-out) 1400ms both; --y: 12px; }
+    /* A coreografia do topo espera a abertura terminar (fica parada no primeiro quadro) */
+    html.js:not(.is-ready) .hero-meta,
+    html.js:not(.is-ready) .hero-title .line > span,
+    html.js:not(.is-ready) .hero-copy,
+    html.js:not(.is-ready) .deck,
+    html.js:not(.is-ready) .wa-float { animation-play-state: paused; }
+
+    /* Revelação por rolagem: uma entrada por bloco, deslocamentos curtos */
+    .js .reveal { opacity: 0; transform: translateY(var(--y, 22px)); transition: opacity 800ms var(--ease-out), transform 900ms var(--ease-out); transition-delay: var(--d, 0ms); }
+    .js .reveal.is-in { opacity: 1; transform: none; }
+    .js .steps::before { transform: scaleX(0); transition: transform 1400ms var(--ease-in-out); }
+    .js .steps.is-in::before { transform: scaleX(1); }
+
+    /* ==========================================================================
+       RESPONSIVO
+       ========================================================================== */
+    /* ==========================================================================
+       ABERTURA: a fita entra no aparelho, o contador roda, a tela "sobe"
+       ========================================================================== */
+    .intro-screen {
+      position: fixed; inset: 0; z-index: 200; background: var(--oxide-0); color: var(--label);
+      display: grid; place-items: center; cursor: pointer; overflow: hidden;
+    }
+    html:not(.js) .intro-screen, html.intro-seen .intro-screen { display: none; }
+    .intro-screen::before { /* linhas de varredura bem sutis */
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+      background: repeating-linear-gradient(180deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px);
+    }
+    .intro-screen::after { /* luz de tubo */
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(50% 45% at 50% 50%, rgba(180, 110, 60, .16), transparent 70%);
+    }
+    .intro-osd {
+      position: absolute; z-index: 1; font-family: var(--mono); font-size: .74rem; letter-spacing: .14em; text-transform: uppercase;
+      color: rgba(251, 248, 240, .6); animation: fade 500ms ease both;
+    }
+    .intro-osd.tl { top: 28px; left: var(--gutter); color: var(--label); }
+    .intro-osd.tl::before { content: ""; display: inline-block; width: 0; height: 0; border-left: 8px solid var(--label); border-top: 5px solid transparent; border-bottom: 5px solid transparent; margin-right: 10px; }
+    .intro-osd.tr { top: 28px; right: var(--gutter); }
+    .intro-osd.bl { bottom: 28px; left: var(--gutter); }
+    .intro-osd.br { bottom: 28px; right: var(--gutter); }
+    .intro-center { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 28px; }
+    .intro-tape { width: min(360px, 72vw); animation: intro-tape 900ms var(--ease-out) 80ms both; }
+    .intro-tape svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 30px 40px rgba(0,0,0,.6)); }
+    .intro-tape .reel { animation-play-state: running; animation-duration: 1.1s; }
+    @keyframes intro-tape { from { opacity: 0; transform: translateY(40px) scale(.96); } }
+    .intro-tc {
+      font-family: var(--mono); font-size: 1rem; letter-spacing: .12em; font-variant-numeric: tabular-nums; color: var(--label);
+      animation: fade 500ms ease 200ms both;
+    }
+    .intro-bar { width: 160px; height: 1px; background: rgba(251, 248, 240, .15); overflow: hidden; animation: fade 500ms ease 200ms both; }
+    .intro-bar i { display: block; height: 100%; background: var(--rec); transform: scaleX(0); transform-origin: left; animation: intro-bar 1300ms linear 150ms forwards; }
+    @keyframes intro-bar { to { transform: scaleX(1); } }
+    .intro-skip { font-family: var(--mono); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: rgba(251, 248, 240, .35); }
+
+    /* ==========================================================================
+       TRANSIÇÃO ENTRE SEÇÕES: a fita "avança" ou "volta" até o ponto pedido
+       ========================================================================== */
+    .curtain {
+      position: fixed; inset: 0; z-index: 150; background: var(--oxide-0); color: var(--label);
+      display: grid; place-items: center; pointer-events: none; visibility: hidden; clip-path: inset(100% 0 0 0);
+    }
+    .curtain.is-on { visibility: visible; pointer-events: auto; }
+    .curtain::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+      background: repeating-linear-gradient(180deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px);
+    }
+    .curtain-in { position: relative; display: flex; flex-direction: column; align-items: center; gap: 22px; }
+    .curtain-mode { font-family: var(--mono); font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; color: rgba(251, 248, 240, .65); font-variant-numeric: tabular-nums; }
+    .curtain-label {
+      font-family: var(--hand); font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1; color: var(--pen); background: var(--label);
+      padding: 10px 26px; border-radius: 3px; transform: rotate(-2deg); box-shadow: 0 0 0 10px #0f0a08, 0 30px 50px -20px rgba(0,0,0,.8);
+      background-image: repeating-linear-gradient(180deg, transparent 0 17px, rgba(42,69,176,.08) 17px 18px);
+    }
+
+    /* Rolagem suave (Lenis) */
+    html.lenis, html.lenis body { height: auto; }
+    .lenis.lenis-smooth { scroll-behavior: auto !important; }
+    .lenis.lenis-stopped { overflow: hidden; }
+
+    /* Efeitos ligados à rolagem */
+    .hero-title, .format-vhs .format-art svg, .wordmark { will-change: transform; }
+    .final h2 .w { transition: opacity 120ms linear; }
+    .js .final h2 .w { opacity: .16; }
+    .js .wordmark { transform: translate3d(-10%, 0, 0); }
+
+    /* Transição entre páginas (quando o site ganhar outras páginas) */
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root) { animation: vt-out 320ms var(--ease-in-out) both; }
+    ::view-transition-new(root) { animation: vt-in 520ms var(--ease-out) both; }
+    @keyframes vt-out { to { opacity: 0; transform: translateY(-24px); } }
+    @keyframes vt-in { from { opacity: 0; transform: translateY(24px); } }
+
+    @media (max-width: 1100px) {
+      .counter { display: none; }
+      .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+      .quote-grid, .faq-grid { grid-template-columns: 1fr; gap: 56px; }
+      .quote-side, .faq-grid .intro { position: static; }
+      .formats { grid-template-columns: 1fr 1fr; }
+      .format-vhs { grid-column: 1 / -1; grid-row: auto; }
+      .format-extra { grid-column: 1 / -1; }
+      .voices-grid { grid-template-columns: 1fr; }
+      .final-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 880px) {
+      :root { --head-h: 64px; }
+      .nav-wrap {
+        position: fixed; top: var(--head-h); left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 20px;
+        background: rgba(20, 14, 11, .97); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--oxide-line); padding: 8px var(--gutter) 24px;
+        clip-path: inset(0 0 100% 0); visibility: hidden;
+        transition: clip-path 320ms var(--ease-drawer), visibility 0s linear 320ms;
+      }
+      .top.open { background: rgba(20, 14, 11, .97); border-color: var(--oxide-line); }
+      .top.open .nav-wrap { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path 380ms var(--ease-drawer), visibility 0s; }
+      .nav { flex-direction: column; gap: 0; }
+      .nav a { display: block; padding: 16px 0; font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; color: var(--label); border-bottom: 1px solid var(--oxide-line); }
+      .nav a::after { display: none; }
+      .top-cta { padding: 15px 22px; font-size: 1rem; }
+      .menu-btn { display: inline-block; }
+      .steps { grid-template-columns: 1fr; gap: 0; padding-top: 0; padding-left: 28px; }
+      .steps::before { content: ""; top: 0; bottom: 0; left: 0; right: auto; width: 1px; height: auto; transform-origin: top center; }
+      .js .steps::before { transform: scaleY(0); }
+      .js .steps.is-in::before { transform: scaleY(1); }
+      .step, .step + .step { padding: 0 0 48px 0; border-left: 0; }
+      .step:last-child { padding-bottom: 0; }
+      .step-num { font-size: 4.6rem; margin-bottom: 18px; }
+      .intro-row { grid-template-columns: 1fr; gap: 28px; }
+    }
+    @media (max-width: 640px) {
+      :root { --gutter: 16px; }
+      body { font-size: 1rem; }
+      .hero { padding: calc(var(--head-h) + 36px) 0 48px; }
+      .hero-meta { margin-bottom: 26px; gap: 8px 18px; }
+      .hero-meta .hide-sm { display: none; }
+      .hero-title { margin-bottom: 32px; font-size: calc((100vw - 2 * var(--gutter)) / 9); } /* a linha mais longa ocupa ~8,8em */
+      .hero-lead { font-size: 1.06rem; }
+      .hero-actions .btn { flex: 1 1 100%; }
+      .tapes { grid-template-columns: 1fr 1fr; }
+      .tape { height: 50px; padding: 6px 8px; }
+      .tape-label { font-size: 1.22rem; padding: 0 8px; }
+      .tape:nth-child(n) { transform: none; }
+      .tape[aria-pressed="true"] { transform: translateY(-3px); }
+      .screen { aspect-ratio: 4 / 3; }
+      .osd { font-size: .66rem; }
+      .player-foot { flex-direction: column; align-items: flex-start; gap: 2px; }
+      .demo-note { text-align: left; }
+      .shelf-track span { height: 38px; font-size: 1.3rem; padding: 0 16px; }
+      .section { padding: 88px 0; }
+      .intro { margin-bottom: 48px; }
+      .formats { grid-template-columns: 1fr; }
+      .format { padding: 28px 22px 24px; border-radius: 20px; }
+      .format-vhs .format-art { height: 150px; margin-bottom: 28px; }
+      .format-extra { grid-template-columns: 1fr; }
+      .sim { padding: 26px 18px; border-radius: 20px; }
+      .sim-strip { margin: -26px -18px 24px; padding: 12px 18px; }
+      .fields { grid-template-columns: 1fr; }
+      .sim-row { padding: 12px 10px 12px 14px; }
+      .sim-info span { font-size: .8rem; }
+      .mk-long { display: none; }
+      .pendrive { flex-wrap: wrap; }
+      .stepper button { width: 36px; height: 36px; }
+      .stepper input { width: 38px; }
+      .faq summary { grid-template-columns: 30px 1fr 30px; gap: 10px; font-size: 1.05rem; padding: 22px 0; }
+      .faq details p { padding: 0 0 24px 40px; }
+      .final { padding: 100px 0 90px; }
+      .wa-float span { display: none; }
+      .wa-float { padding: 14px; right: 16px; bottom: 16px; }
+    }
+
+    /* Movimento reduzido: some o deslocamento, fica só a opacidade */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .js .hero-title .line > span, .js .deck, .js .hero-copy, .js .wa-float { animation: fade 400ms ease both; }
+      .js .reveal { transform: none; transition: opacity 400ms ease; transition-delay: 0ms; }
+      .js .steps::before, .js .steps.is-in::before { transform: none; transition: none; }
+      .shelf-track, .rec::before, .reel, .disc { animation: none !important; }
+      .intro-tape, .intro-osd, .intro-tc, .intro-bar { animation: fade 500ms ease both; }
+      .js .wordmark { transform: none; }
+      ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+      .shelf { overflow-x: auto; }
+      .field.shake { animation: none; }
+      .faq details::details-content { transition: none; }
+      .nav-wrap, .top.open .nav-wrap { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ABERTURA: uma vez por sessão. Clique ou tecla pula. -->
+  <div class="intro-screen" id="intro" aria-hidden="true">
+    <span class="intro-osd tl">Play</span>
+    <span class="intro-osd tr">SP · T-120</span>
+    <span class="intro-osd bl">Acervo Vivo</span>
+    <span class="intro-osd br intro-skip">Toque para pular</span>
+    <div class="intro-center">
+      <div class="intro-tape">
+        <svg viewBox="0 0 168 96" fill="none">
+          <rect x="1" y="1" width="166" height="94" rx="6" fill="#16110E" stroke="#4D3A2D" stroke-width="2"/>
+          <rect x="14" y="12" width="140" height="26" rx="2" fill="#FBF8F0"/>
+          <text x="22" y="32" font-family="Nanum Pen Script, cursive" font-size="21" fill="#2A45B0">Acervo Vivo — A</text>
+          <rect x="40" y="50" width="88" height="32" rx="4" fill="#2B1E17"/>
+          <g class="reel">
+            <circle cx="60" cy="66" r="11" fill="#0d0a08" stroke="#4D3A2D" stroke-width="2"/>
+            <path d="M60 58v4.5M60 69.5V74M52 66h4.5M63.5 66H68" stroke="#6B5444" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="60" cy="66" r="2.5" fill="#4D3A2D"/>
+          </g>
+          <g class="reel">
+            <circle cx="108" cy="66" r="11" fill="#0d0a08" stroke="#4D3A2D" stroke-width="2"/>
+            <path d="M108 58v4.5M108 69.5V74M100 66h4.5M111.5 66H116" stroke="#6B5444" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="108" cy="66" r="2.5" fill="#4D3A2D"/>
+          </g>
+        </svg>
+      </div>
+      <span class="intro-tc" id="intro-tc">0:00:00</span>
+      <span class="intro-bar"><i></i></span>
+    </div>
+  </div>
+
+  <!-- CORTINA das transições entre seções -->
+  <div class="curtain" id="curtain" aria-hidden="true">
+    <div class="curtain-in">
+      <span class="curtain-mode" id="curtain-mode">▶▶ Avançando</span>
+      <span class="curtain-label" id="curtain-label">Como funciona</span>
+    </div>
+  </div>
+
+  <header class="top on-dark" id="top">
+    <div class="wrap top-in">
+      <a href="#" class="brand" aria-label="Acervo Vivo, início">
+        <span class="brand-tape" aria-hidden="true"><i></i><i></i></span>
+        <span class="brand-name">Acervo Vivo</span>
+      </a>
+
+      <span class="counter" aria-hidden="true" title="Quanto da página você já assistiu"><b id="counter">0:00:00</b> SP</span>
+
+      <div class="nav-wrap" id="nav-wrap">
+        <nav aria-label="Principal">
+          <ul class="nav" id="nav">
+            <li><a href="#formatos">O que digitalizamos</a></li>
+            <li><a href="#como-funciona">Como funciona</a></li>
+            <li><a href="#orcamento">Preços</a></li>
+            <li><a href="#duvidas">Dúvidas</a></li>
+          </ul>
+        </nav>
+        <a href="#orcamento" class="btn btn-label top-cta">Calcular meu orçamento</a>
+      </div>
+
+      <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="nav-wrap">Menu</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- TOPO -->
+    <section class="hero on-dark">
+      <div class="wrap">
+        <div class="hero-meta">
+          <span class="rec">Rec</span>
+          <span>VHS · Vinil · Cassete</span>
+          <span class="hide-sm">São Paulo, SP</span>
+        </div>
+
+        <h1 class="hero-title">
+          <span class="line"><span>Aquela fita escrita</span></span>
+          <span class="line"><span>à mão ainda guarda</span></span>
+          <span class="line"><span>o dia <em>inteiro.</em></span></span>
+        </h1>
+
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="hero-lead">Transformamos suas fitas VHS, discos de vinil e fitas cassete em arquivos para assistir na TV, ouvir no celular e mandar para a família.</p>
+
+            <div class="hero-actions">
+              <a href="#orcamento" class="btn btn-label">Calcular meu orçamento <span class="arrow" aria-hidden="true">→</span></a>
+              <a href="#como-funciona" class="btn btn-ghost-dark">Ver como funciona</a>
+            </div>
+
+            <ul class="hero-promise">
+              <li><span>01</span>Você recebe uma amostra grátis antes de pagar</li>
+              <li><span>02</span>Suas fitas e discos voltam intactos</li>
+              <li><span>03</span>Entrega por link ou pendrive, sem DVD</li>
+            </ul>
+          </div>
+
+          <div class="deck">
+            <div class="player" id="player">
+              <div class="screen" id="screen">
+                <div class="media" id="media">
+                  <img id="img-after" src="https://images.unsplash.com/photo-1475503572774-15a45e5d60b9?auto=format&fit=crop&w=1400&q=75" alt="Família caminhando na praia, versão digitalizada" />
+                  <span class="osd osd-after">Digital · MP4</span>
+                  <span class="osd osd-tc" id="osd-tc" aria-hidden="true">0:14:22</span>
+                  <div class="layer-before" id="layer-before" aria-hidden="true">
+                    <img id="img-before" src="https://images.unsplash.com/photo-1475503572774-15a45e5d60b9?auto=format&fit=crop&w=1400&q=75" alt="" />
+                    <span class="osd osd-play">Play</span>
+                    <span class="osd osd-date" id="osd-date">JAN 14 1994</span>
+                  </div>
+                </div>
+                <span class="tracking" id="tracking" aria-hidden="true"></span>
+                <input class="scrub" id="scrub" type="range" min="0" max="100" value="50" aria-label="Arraste para comparar a fita original com a versão digital" />
+                <span class="divider" id="divider" aria-hidden="true"></span>
+              </div>
+              <div class="player-foot">
+                <strong class="player-title" id="player-title">Férias em Ubatuba, 94</strong>
+                <span class="player-hint">← Arraste para comparar →</span>
+              </div>
+            </div>
+
+            <div class="tapes" role="group" aria-label="Escolha uma fita para ver o antes e depois">
+              <button class="tape" aria-pressed="true"
+                data-img="https://images.unsplash.com/photo-1475503572774-15a45e5d60b9?auto=format&fit=crop&w=1400&q=75"
+                data-date="JAN 14 1994" data-title="Férias em Ubatuba, 94" data-tc="0:14:22">
+                <span class="tape-label">Férias em Ubatuba 94</span>
+              </button>
+              <button class="tape" aria-pressed="false"
+                data-img="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=75"
+                data-date="OUT 07 1989" data-title="Casamento Rosa e João" data-tc="1:02:41">
+                <span class="tape-label">Casamento Rosa e João</span>
+              </button>
+              <button class="tape" aria-pressed="false"
+                data-img="https://images.unsplash.com/photo-1609220136736-443140cffec6?auto=format&fit=crop&w=1400&q=75"
+                data-date="MAR 22 1998" data-title="Aniversário do Lucas, 3 anos" data-tc="0:37:09">
+                <span class="tape-label">Lucas 3 anos!!</span>
+              </button>
+              <button class="tape" aria-pressed="false"
+                data-img="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1400&q=75"
+                data-date="DEZ 25 1996" data-title="Natal na casa da vó" data-tc="1:48:55">
+                <span class="tape-label">Natal casa da vó</span>
+              </button>
+            </div>
+            <!-- TROCAR: quando o dono enviar trechos reais de clientes (com autorização), substituir as fotos acima. -->
+            <p class="demo-note">Imagens ilustrativas. Peça uma amostra com a sua própria fita.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAIXA DECORATIVA: o armário de fitas -->
+    <div class="shelf" aria-hidden="true">
+      <div class="shelf-track">
+        <span>Natal 96</span><span>Formatura da Tati</span><span>Voz do vô, lado A</span><span>Copa 94!!</span><span>Casamento 89</span><span>Ensaio da banda</span><span>Primeiro passo</span><span>Rádio, coletânea</span><span>Férias Ubatuba</span><span>Batizado</span>
+        <span>Natal 96</span><span>Formatura da Tati</span><span>Voz do vô, lado A</span><span>Copa 94!!</span><span>Casamento 89</span><span>Ensaio da banda</span><span>Primeiro passo</span><span>Rádio, coletânea</span><span>Férias Ubatuba</span><span>Batizado</span>
+      </div>
+    </div>
+
+    <!-- FORMATOS -->
+    <section id="formatos" class="section">
+      <div class="wrap">
+        <div class="intro reveal">
+          <span class="eyebrow">O que digitalizamos</span>
+          <h2>Se cabe no armário, a gente <em>digitaliza.</em></h2>
+          <p>Cada fita passa por inspeção e limpeza antes de rodar. Fita mofada nunca entra direto no aparelho.</p>
+        </div>
+
+        <div class="formats">
+          <article class="format format-vhs reveal">
+            <div class="format-num"><span>01 / Vídeo</span><span>Tempo real</span></div>
+            <div class="format-art" aria-hidden="true">
+              <svg width="168" height="96" viewBox="0 0 168 96" fill="none">
+                <rect x="1" y="1" width="166" height="94" rx="6" fill="#16110E" stroke="#4D3A2D" stroke-width="2"/>
+                <rect x="14" y="12" width="140" height="26" rx="2" fill="#FBF8F0"/>
+                <text x="22" y="32" font-family="Nanum Pen Script, cursive" font-size="20" fill="#2A45B0">Casamento 89</text>
+                <rect x="40" y="50" width="88" height="32" rx="4" fill="#2B1E17"/>
+                <g class="reel">
+                  <circle cx="60" cy="66" r="11" fill="#0d0a08" stroke="#4D3A2D" stroke-width="2"/>
+                  <path d="M60 58v4.5M60 69.5V74M52 66h4.5M63.5 66H68" stroke="#6B5444" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="60" cy="66" r="2.5" fill="#4D3A2D"/>
+                </g>
+                <g class="reel">
+                  <circle cx="108" cy="66" r="11" fill="#0d0a08" stroke="#4D3A2D" stroke-width="2"/>
+                  <path d="M108 58v4.5M108 69.5V74M100 66h4.5M111.5 66H116" stroke="#6B5444" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="108" cy="66" r="2.5" fill="#4D3A2D"/>
+                </g>
+              </svg>
+            </div>
+            <h3>Fitas de vídeo</h3>
+            <p>Festas, casamentos, viagens e o primeiro passo de alguém. Gravações de videocassete e de filmadora.</p>
+            <p class="format-media">VHS, VHS-C, MiniDV e Hi8</p>
+            <ul>
+              <li>Arquivo MP4 que abre na Smart TV e no celular</li>
+              <li>Correção de estabilidade e de áudio</li>
+              <li>Cada fita capturada inteira, em tempo real</li>
+              <li>Cortes por cena, se você pedir</li>
+            </ul>
+            <p class="format-price">a partir de <strong>R$ 45</strong> por fita</p>
+          </article>
+
+          <article class="format reveal" style="--d: 90ms">
+            <div class="format-num"><span>02 / Disco</span></div>
+            <div class="format-art" aria-hidden="true">
+              <svg width="104" height="104" viewBox="0 0 96 96" fill="none">
+                <g class="disc">
+                  <circle cx="48" cy="48" r="46" fill="#1F1A17"/>
+                  <circle cx="48" cy="48" r="38" stroke="#3B2B21" stroke-width="1"/>
+                  <circle cx="48" cy="48" r="30" stroke="#3B2B21" stroke-width="1"/>
+                  <path d="M48 7 A41 41 0 0 1 84 28" stroke="rgba(255,255,255,.16)" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="48" cy="48" r="16" fill="#2A45B0"/>
+                  <rect x="44" y="36" width="8" height="2" rx="1" fill="#FBF8F0" opacity=".7"/>
+                  <circle cx="48" cy="48" r="3" fill="#FBF8F0"/>
+                </g>
+              </svg>
+            </div>
+            <h3>Discos de vinil</h3>
+            <p>Sua coleção no carro e na caixinha de som, sem montar o toca-discos.</p>
+            <p class="format-media">LP, compacto, 78 rotações</p>
+            <ul>
+              <li>MP3 320 kbps ou WAV sem perdas</li>
+              <li>Faixas separadas e com nome</li>
+            </ul>
+            <p class="format-price">a partir de <strong>R$ 35</strong> por disco</p>
+          </article>
+
+          <article class="format reveal" style="--d: 160ms">
+            <div class="format-num"><span>03 / Áudio</span></div>
+            <div class="format-art" aria-hidden="true">
+              <svg width="130" height="84" viewBox="0 0 120 78" fill="none">
+                <rect x="1" y="1" width="118" height="76" rx="6" fill="#1F1A17"/>
+                <rect x="10" y="9" width="100" height="40" rx="3" fill="#FBF8F0"/>
+                <text x="16" y="25" font-family="Nanum Pen Script, cursive" font-size="15" fill="#2A45B0">Voz do vô, lado A</text>
+                <rect x="28" y="30" width="64" height="16" rx="8" fill="#1F1A17"/>
+                <g class="reel">
+                  <circle cx="40" cy="38" r="5.5" fill="#FBF8F0"/>
+                  <path d="M40 34.5v7M36.5 38h7" stroke="#1F1A17" stroke-width="1.6" stroke-linecap="round"/>
+                </g>
+                <g class="reel">
+                  <circle cx="80" cy="38" r="5.5" fill="#FBF8F0"/>
+                  <path d="M80 34.5v7M76.5 38h7" stroke="#1F1A17" stroke-width="1.6" stroke-linecap="round"/>
+                </g>
+                <path d="M28 77 L34 60 H86 L92 77" stroke="#3B2B21" stroke-width="2"/>
+              </svg>
+            </div>
+            <h3>Fitas cassete</h3>
+            <p>A voz de quem já se foi, ensaios da banda, aquela coletânea gravada do rádio.</p>
+            <p class="format-media">Lado A e lado B</p>
+            <ul>
+              <li>Redução suave de chiado</li>
+              <li>Volume nivelado e silêncios cortados</li>
+            </ul>
+            <p class="format-price">a partir de <strong>R$ 30</strong> por fita</p>
+          </article>
+
+          <div class="format format-extra reveal" style="--d: 210ms">
+            <p><strong>Tem uma caixa cheia?</strong> A partir de 5 itens o lote ganha 15% de desconto, e a partir de 10 itens, 25% e pendrive grátis.</p>
+            <a href="#orcamento" class="btn btn-label">Calcular meu lote <span class="arrow" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMO FUNCIONA -->
+    <section id="como-funciona" class="section how">
+      <div class="wrap">
+        <div class="intro reveal">
+          <span class="eyebrow">Como funciona</span>
+          <h2>Do fundo do armário <em>para o celular.</em></h2>
+          <p>Três etapas, e você acompanha cada uma pelo WhatsApp.</p>
+        </div>
+
+        <ol class="steps reveal" style="--y: 0px" id="steps">
+          <li class="step">
+            <span class="step-num" aria-hidden="true">01</span>
+            <h3>Você separa as fitas</h3>
+            <p>Monte o orçamento aqui no site ou mande uma foto da caixa pelo WhatsApp. Combinamos a entrega em mãos ou por portador.</p>
+            <span class="step-time">no mesmo dia</span>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">02</span>
+            <h3>Limpamos e capturamos</h3>
+            <p>Cada fita é inspecionada, limpa e tocada do começo ao fim em aparelhos revisados. Antes de cobrar, mandamos uma amostra.</p>
+            <span class="step-time">2 a 4 dias úteis</span>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">03</span>
+            <h3>Você recebe tudo de volta</h3>
+            <p>Um link privado para baixar e compartilhar, ou um pendrive. As fitas e os discos voltam na mesma embalagem.</p>
+            <span class="step-time">originais intactos</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ORÇAMENTO -->
+    <section id="orcamento" class="section">
+      <div class="wrap quote-grid">
+        <div class="quote-side reveal">
+          <span class="eyebrow">Preços</span>
+          <h2 style="margin-top: 22px;">Quanto custa a sua <em>caixa de fitas.</em></h2>
+          <p>Escolha as quantidades e veja o valor na hora. O orçamento vai pronto para o nosso WhatsApp.</p>
+
+          <div class="promises">
+            <div class="promise">
+              <span class="promise-n">01</span>
+              <div>
+                <h3>Você só paga depois de aprovar a amostra</h3>
+                <p>Mandamos um trecho da sua própria fita digitalizada. Se não gostar, não paga nada.</p>
+              </div>
+            </div>
+            <div class="promise">
+              <span class="promise-n">02</span>
+              <div>
+                <h3>Nada é feito sem avisar</h3>
+                <p>Se uma fita estiver arrebentada ou muito mofada, explicamos o que dá para fazer antes de mexer.</p>
+              </div>
+            </div>
+            <div class="promise">
+              <span class="promise-n">03</span>
+              <div>
+                <h3>Seus arquivos são só seus</h3>
+                <p>Ficam numa pasta privada e são apagados dos nossos servidores depois que você confirma o download.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim reveal" style="--d: 120ms" aria-label="Calculadora de orçamento">
+          <div class="sim-strip" aria-hidden="true"><span class="rec">Orçamento ao vivo</span><span>Lote nº 001</span></div>
+          <div class="sim-head">
+            <h3>Monte o seu lote</h3>
+          </div>
+          <p class="sim-sub">O desconto entra sozinho conforme o lote cresce.</p>
+
+          <div class="sim-items">
+            <div class="sim-row has-qty" id="row-vhs">
+              <div class="sim-info">
+                <strong>Fita de vídeo</strong>
+                <span>R$ 45 por fita, arquivo MP4</span>
+              </div>
+              <div class="stepper">
+                <button type="button" data-target="qty-vhs" data-delta="-1" aria-label="Tirar uma fita de vídeo">−</button>
+                <input type="number" id="qty-vhs" value="2" min="0" max="500" inputmode="numeric" aria-label="Quantidade de fitas de vídeo">
+                <button type="button" data-target="qty-vhs" data-delta="1" aria-label="Adicionar uma fita de vídeo">+</button>
+              </div>
+            </div>
+
+            <div class="sim-row" id="row-vinil">
+              <div class="sim-info">
+                <strong>Disco de vinil</strong>
+                <span>R$ 35 por disco, faixas separadas</span>
+              </div>
+              <div class="stepper">
+                <button type="button" data-target="qty-vinil" data-delta="-1" aria-label="Tirar um disco de vinil">−</button>
+                <input type="number" id="qty-vinil" value="0" min="0" max="500" inputmode="numeric" aria-label="Quantidade de discos de vinil">
+                <button type="button" data-target="qty-vinil" data-delta="1" aria-label="Adicionar um disco de vinil">+</button>
+              </div>
+            </div>
+
+            <div class="sim-row" id="row-cassete">
+              <div class="sim-info">
+                <strong>Fita cassete</strong>
+                <span>R$ 30 por fita, lado A e B</span>
+              </div>
+              <div class="stepper">
+                <button type="button" data-target="qty-cassete" data-delta="-1" aria-label="Tirar uma fita cassete">−</button>
+                <input type="number" id="qty-cassete" value="0" min="0" max="500" inputmode="numeric" aria-label="Quantidade de fitas cassete">
+                <button type="button" data-target="qty-cassete" data-delta="1" aria-label="Adicionar uma fita cassete">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pendrive">
+            <label for="opt-pendrive">
+              <input type="checkbox" id="opt-pendrive">
+              <span>Quero também um pendrive</span>
+            </label>
+            <span class="tag" id="pendrive-tag">+ R$ 35,00</span>
+          </div>
+
+          <div class="meter">
+            <div class="meter-bar"><div class="meter-fill" id="meter-fill"></div><div class="meter-ticks" aria-hidden="true"><i></i></div></div>
+            <div class="meter-marks" id="meter-marks"><span>0</span><span>5<i class="mk-long"> itens</i> · 15%</span><span>10<i class="mk-long"> itens</i> · 25%</span></div>
+            <p class="nudge" id="nudge" aria-live="polite"></p>
+          </div>
+
+          <p class="sim-alert" id="sim-alert" role="status" hidden>
+            <strong>Falta pouco!</strong> <span id="sim-alert-text">Escreva seu nome e WhatsApp aqui embaixo e toque em “Enviar orçamento”. Assim a mensagem já chega pronta, com as fitas e o valor.</span>
+          </p>
+
+          <div class="fields">
+            <div class="field" id="group-client-name">
+              <label for="client-name">Seu nome</label>
+              <input type="text" id="client-name" placeholder="Maria Silva" autocomplete="name">
+              <span class="err">Escreva seu nome para enviarmos o orçamento.</span>
+            </div>
+            <div class="field" id="group-client-phone">
+              <label for="client-phone">Seu WhatsApp</label>
+              <input type="tel" id="client-phone" placeholder="(11) 99999-9999" autocomplete="tel" maxlength="15">
+              <span class="err">Escreva o DDD e o número.</span>
+            </div>
+            <div class="field full">
+              <label for="client-location">Bairro ou cidade <span class="opt">(opcional)</span></label>
+              <input type="text" id="client-location" placeholder="Vila Mariana, São Paulo" autocomplete="address-level2">
+            </div>
+          </div>
+
+          <div class="sum" aria-live="polite">
+            <div class="sum-line"><span id="summary-count">Subtotal (2 itens)</span><span id="summary-subtotal">R$ 90,00</span></div>
+            <div class="sum-line discount" id="summary-discount-row" hidden><span id="summary-discount-label">Desconto do lote</span><span id="summary-discount-value"></span></div>
+            <div class="sum-line" id="summary-pendrive-row" hidden><span>Pendrive 32 GB</span><span id="summary-pendrive-value"></span></div>
+            <div class="sum-total"><span class="label">Total estimado</span><span class="amount" id="summary-total">R$ 90,00</span></div>
+          </div>
+
+          <a href="#" id="whatsapp-quote-btn" target="_blank" rel="noopener" class="btn btn-pen">Enviar orçamento pelo WhatsApp <span class="arrow" aria-hidden="true">→</span></a>
+          <p class="foot-note">Sem compromisso. Você só paga depois de aprovar a amostra.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEPOIMENTOS: escondidos até ter depoimentos reais (nome, bairro e o que foi digitalizado).
+         Para mostrar: trocar os textos e apagar o atributo hidden abaixo. -->
+    <section class="section voices" hidden>
+      <div class="wrap">
+        <div class="intro">
+          <span class="eyebrow">Depoimentos</span>
+          <h2>Quem já abriu <em>a caixa.</em></h2>
+        </div>
+        <div class="voices-grid">
+          <figure class="voice">
+            <blockquote>Depoimento real de um cliente entra aqui. O ideal é contar o que estava na fita e como a família reagiu.</blockquote>
+            <footer><strong>Nome do cliente</strong><span>Bairro, 12 fitas VHS</span></footer>
+          </figure>
+          <figure class="voice">
+            <blockquote>Depoimento real de um cliente entra aqui. Frases curtas e sinceras funcionam melhor do que elogios genéricos.</blockquote>
+            <footer><strong>Nome do cliente</strong><span>Cidade, 30 discos de vinil</span></footer>
+          </figure>
+          <figure class="voice">
+            <blockquote>Depoimento real de um cliente entra aqui. Pode ser copiado de uma conversa no WhatsApp, com autorização.</blockquote>
+            <footer><strong>Nome do cliente</strong><span>Bairro, 5 fitas cassete</span></footer>
+          </figure>
+        </div>
+        <p class="placeholder-note">Espaço reservado para três depoimentos reais.</p>
+      </div>
+    </section>
+
+    <!-- DÚVIDAS -->
+    <section id="duvidas" class="section">
+      <div class="wrap faq-grid">
+        <div class="intro reveal">
+          <span class="eyebrow">Dúvidas</span>
+          <h2>Dúvidas <em>comuns.</em></h2>
+          <p>Não achou a sua? Pergunte pelo WhatsApp, respondemos no mesmo dia.</p>
+        </div>
+
+        <div class="faq reveal" style="--d: 100ms">
+          <details>
+            <summary><span class="faq-n">01</span><span>Minha fita está com manchas brancas de mofo. Ainda tem salvação?</span></summary>
+            <p>Na maioria dos casos, sim. Não coloque a fita mofada no videocassete, porque isso estraga a fita e o aparelho. Nós fazemos a limpeza antes de começar a captura.</p>
+          </details>
+          <details>
+            <summary><span class="faq-n">02</span><span>Não tenho leitor de DVD. Como vou assistir?</span></summary>
+            <p>Por isso não entregamos em DVD. Você recebe arquivos MP4 (vídeo) e MP3 (áudio) por um link do Google Drive ou num pendrive. É só ligar o pendrive na entrada USB da TV ou abrir o link no celular.</p>
+          </details>
+          <details>
+            <summary><span class="faq-n">03</span><span>Vocês devolvem as fitas e os discos?</span></summary>
+            <p>Sim. Todo o material volta na mesma embalagem em que chegou, junto com os arquivos digitais.</p>
+          </details>
+          <details>
+            <summary><span class="faq-n">04</span><span>Quanto tempo leva?</span></summary>
+            <p>A captura é feita em tempo real: uma fita de 2 horas leva 2 horas para ser digitalizada. Lotes pequenos ficam prontos em 2 a 4 dias úteis. Para caixas maiores, combinamos o prazo no orçamento.</p>
+          </details>
+          <details>
+            <summary><span class="faq-n">05</span><span>E se eu não gostar do resultado?</span></summary>
+            <p>Você vê uma amostra da sua própria fita antes de pagar. Se não aprovar, devolvemos o material e você não paga nada.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAMADA FINAL -->
+    <section class="final on-dark">
+      <div class="wrap">
+        <div class="reveal">
+          <span class="final-label" aria-hidden="true">não deixe pra depois</span>
+          <h2 id="final-title"><span class="w">A</span> <span class="w">fita</span> <span class="w">perde</span> <span class="w">um</span> <span class="w">pouco</span> <span class="w">de</span> <span class="w">imagem</span> <em><span class="w">a</span> <span class="w">cada</span> <span class="w">ano</span> <span class="w">na</span> <span class="w">gaveta.</span></em></h2>
+        </div>
+        <div class="final-grid reveal" style="--d: 120ms">
+          <p>Umidade e mofo apagam as gravações aos poucos. Mande uma foto das suas fitas e receba o orçamento hoje.</p>
+          <div class="final-actions">
+            <a href="#" class="btn btn-label js-wa-direct" data-msg="Olá! tenho umas fitas antigas posso mandar fotos. Vocês me ajudam a ver o que dá para recuperar?">Mandar foto das fitas no WhatsApp <span class="arrow" aria-hidden="true">→</span></a>
+            <a href="#orcamento" class="btn btn-ghost-dark">Calcular orçamento no site</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé: endereço e Instagram -->
+  <footer class="site-foot on-dark">
+    <div class="wrap">
+      <span class="wordmark" aria-hidden="true">Acervo <em>Vivo</em></span>
+      <div class="foot-grid">
+        <div>
+          <strong>Acervo Vivo</strong>, digitalização de fitas e discos<br>
+          São Paulo, SP
+        </div>
+        <div class="foot-links">
+          <a href="#" class="js-wa-direct" data-msg="Olá! Vim pelo site Acervo Vivo e queria tirar uma dúvida sobre a digitalização.">WhatsApp (11) 94714-4486</a>
+          <a href="https://www.instagram.com/sergiozacarias/" target="_blank" rel="noopener">Instagram @sergiozacarias</a>
+          <span>© 2026</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botão verde: com o orçamento preenchido, envia o orçamento; sem, leva até a calculadora. -->
+  <a href="#orcamento" class="wa-float" id="wa-float" aria-label="Montar e enviar orçamento pelo WhatsApp">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>
+    <span id="wa-float-text">WhatsApp</span>
+  </a>
+
+  <!-- Rolagem suave. Se a CDN falhar, a página usa a rolagem nativa. -->
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script>
+    (function () {
+      const CONFIG = {
+        whatsappNumber: "5511947144486",
+        prices: { vhs: 45, vinil: 35, cassete: 30, pendrive: 35 }
+      };
+      const $ = (id) => document.getElementById(id);
+      const waLink = (text) => `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
+      const reduceMQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const reduced = () => reduceMQ.matches;
+      const canAnimate = (el) => el && typeof el.animate === "function" && !reduced();
+
+      /* ---------- Cabeçalho: estado ao rolar + contador do videocassete ---------- */
+      const top = $("top"), counter = $("counter");
+      const TAPE_SECONDS = 2 * 60 * 60; // a página inteira = uma fita T-120
+      const fmt = (s) => {
+        s = Math.max(0, Math.round(s));
+        const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+        return `${h}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
+      };
+      const root = document.documentElement;
+      const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+      const maxScroll = () => root.scrollHeight - window.innerHeight;
+
+      /* ---------- Rolagem suave (Lenis): roda, celular continua nativo ---------- */
+      let lenis = null;
+      if (!reduced() && typeof window.Lenis === "function") {
+        lenis = new window.Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.95 });
+        const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+        requestAnimationFrame(raf);
+      }
+      const scrollToY = (y, opts = {}) => {
+        if (lenis) lenis.scrollTo(y, { immediate: !!opts.immediate, force: true, duration: opts.duration || 1.2 });
+        else window.scrollTo({ top: y, behavior: opts.immediate ? "instant" : "smooth" });
+      };
+      const lockScroll = (on) => {
+        if (lenis) on ? lenis.stop() : lenis.start();
+        else root.style.overflow = on ? "hidden" : "";
+      };
+
+      /* ---------- Efeitos ligados à rolagem (transform direto no elemento) ---------- */
+      const heroEl = document.querySelector(".hero");
+      const heroTitle = document.querySelector(".hero-title");
+      const heroMeta = document.querySelector(".hero-meta");
+      const vhsArt = document.querySelector(".format-vhs .format-art svg");
+      const finalTitle = $("final-title");
+      const finalWords = finalTitle ? [...finalTitle.querySelectorAll(".w")] : [];
+      const wordmark = document.querySelector(".wordmark");
+      let lastY = window.scrollY, velocity = 0;
+
+      function scrollFx(y) {
+        const vh = window.innerHeight;
+        const soft = reduced(); // versão suave: só opacidade, nada se desloca
+        // Topo: o título sobe um pouco mais devagar que a página e esmaece ao sair
+        const hh = heroEl.offsetHeight;
+        if (y < hh && soft) {
+          heroMeta.style.opacity = 1 - clamp(y / (hh * 0.85), 0, 1);
+        } else if (y < hh) {
+          const p = clamp(y / (hh * 0.85), 0, 1);
+          heroTitle.style.transform = `translate3d(0, ${y * 0.22}px, 0)`;
+          heroTitle.style.opacity = 1 - p * 0.75;
+          heroMeta.style.opacity = 1 - p;
+        }
+        // Fita do card de vídeo: leve paralaxe e inclinação
+        if (vhsArt && !soft) {
+          const r = vhsArt.getBoundingClientRect();
+          if (r.bottom > 0 && r.top < vh) {
+            const p = (r.top + r.height / 2 - vh / 2) / vh;
+            vhsArt.style.transform = `translate3d(0, ${p * -36}px, 0) rotate(${p * -4}deg)`;
+          }
+        }
+        // Frase final: as palavras "acendem" conforme a rolagem
+        if (finalWords.length) {
+          const r = finalTitle.getBoundingClientRect();
+          if (r.bottom > 0 && r.top < vh) {
+            const p = clamp((vh * 0.88 - r.top) / (vh * 0.5), 0, 1);
+            finalWords.forEach((w, i) => { w.style.opacity = (0.16 + 0.84 * clamp(p * finalWords.length - i, 0, 1)).toFixed(3); });
+          }
+        }
+        // Marca do rodapé desliza para o lugar
+        if (wordmark && !soft) {
+          const r = wordmark.getBoundingClientRect();
+          if (r.top < vh) {
+            const p = clamp((vh - r.top) / (vh * 0.3), 0, 1);
+            wordmark.style.transform = `translate3d(${(1 - p) * -10}%, 0, 0)`;
+          }
+        }
+      }
+
+      let ticking = false;
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          const y = window.scrollY;
+          velocity = lenis ? lenis.velocity : y - lastY;
+          lastY = y;
+          top.classList.toggle("is-scrolled", y > 24);
+          const max = maxScroll();
+          counter.textContent = fmt(max > 0 ? (y / max) * TAPE_SECONDS : 0);
+          scrollFx(y);
+          ticking = false;
+        });
+      }
+      if (lenis) lenis.on("scroll", onScroll);
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
+      onScroll();
+
+      /* ---------- Faixa de fitas: anda sozinha e acelera/inverte com a rolagem ---------- */
+      const shelf = document.querySelector(".shelf"), shelfTrack = document.querySelector(".shelf-track");
+      if (shelf && shelfTrack && !reduced()) {
+        shelfTrack.style.animation = "none";
+        let x = 0, speed = 0, dir = 1, visible = false, hover = false, prev = 0;
+        const BASE = 28; // px por segundo
+        const loop = (t) => {
+          const dt = prev ? Math.min((t - prev) / 1000, 0.05) : 0; prev = t;
+          if (Math.abs(velocity) > 0.4) dir = velocity > 0 ? 1 : -1;
+          const target = hover ? 0 : BASE + Math.min(Math.abs(velocity) * 40, 900);
+          speed += (target - speed) * Math.min(dt * 6, 1);
+          const half = shelfTrack.scrollWidth / 2;
+          x -= speed * dir * dt;
+          if (x <= -half) x += half;
+          if (x > 0) x -= half;
+          shelfTrack.style.transform = `translate3d(${x}px, 0, 0)`;
+          if (visible) requestAnimationFrame(loop); else prev = 0;
+        };
+        shelf.addEventListener("pointerenter", () => { hover = true; });
+        shelf.addEventListener("pointerleave", () => { hover = false; });
+        if ("IntersectionObserver" in window) {
+          new IntersectionObserver((en) => {
+            const was = visible; visible = en[0].isIntersecting;
+            if (visible && !was) requestAnimationFrame(loop);
+          }).observe(shelf);
+        }
+      }
+
+      /* ---------- Abertura ---------- */
+      const setReady = () => {
+        if (root.classList.contains("is-ready")) return;
+        root.classList.add("is-ready");
+        document.dispatchEvent(new Event("av:ready"));
+      };
+      const whenReady = (fn) => root.classList.contains("is-ready") ? fn() : document.addEventListener("av:ready", fn, { once: true });
+      const intro = $("intro");
+      if (!intro || root.classList.contains("intro-seen")) {
+        if (intro) intro.remove();
+        setReady();
+      } else {
+        lockScroll(true);
+        if (window.scrollY) window.scrollTo(0, 0);
+        const introTc = $("intro-tc");
+        const t0 = performance.now(), RUN = 1450;
+        let done = false, raf = 0;
+        const tick = (now) => {
+          const p = clamp((now - t0) / RUN, 0, 1);
+          introTc.textContent = fmt(p * 24); // a fita roda até 0:00:24
+          if (p < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+        const finish = () => {
+          if (done) return; done = true;
+          cancelAnimationFrame(raf); clearTimeout(timer);
+          try { sessionStorage.setItem("av-intro", "1"); } catch (e) {}
+          // A tela sobe como uma cortina; o topo começa a entrar enquanto ela ainda se move
+          const exit = reduced()
+            ? intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: "ease", fill: "forwards" })
+            : intro.animate(
+                [{ clipPath: "inset(0 0 0 0)" }, { clipPath: "inset(0 0 100% 0)" }],
+                { duration: 950, easing: "cubic-bezier(0.77, 0, 0.175, 1)", fill: "forwards" }
+              );
+          setTimeout(setReady, 300);
+          let cleaned = false;
+          const cleanup = () => { if (cleaned) return; cleaned = true; intro.remove(); lockScroll(false); };
+          exit.finished.then(cleanup, cleanup);
+          setTimeout(cleanup, 1100); // garantia: aba em segundo plano pausa animações
+        };
+        const timer = setTimeout(finish, RUN + 150);
+        intro.addEventListener("click", finish);
+        window.addEventListener("keydown", finish, { once: true });
+      }
+
+      /* ---------- Título do topo sempre inteiro ----------
+         O tamanho vem da largura da tela, mas zoom de texto do navegador ou "Tamanho do texto"
+         do Windows aumentam só as letras. Aqui medimos a linha mais longa e, se ela não couber,
+         reduzimos a fonte na medida exata. */
+      function fitTitle() {
+        heroTitle.style.fontSize = "";
+        const avail = heroTitle.clientWidth;
+        let need = 0;
+        heroTitle.querySelectorAll(".line > span").forEach((s) => { need = Math.max(need, s.offsetWidth); });
+        if (need > avail && avail > 0) {
+          const fs = parseFloat(getComputedStyle(heroTitle).fontSize);
+          heroTitle.style.fontSize = (fs * (avail / need) * 0.97).toFixed(2) + "px";
+        }
+      }
+      fitTitle();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
+      let fitRaf = 0;
+      window.addEventListener("resize", () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitTitle); });
+
+      /* ---------- Menu no celular ---------- */
+      const menuBtn = $("menu-btn");
+      const setMenu = (open) => {
+        top.classList.toggle("open", open);
+        menuBtn.setAttribute("aria-expanded", open);
+        menuBtn.textContent = open ? "Fechar" : "Menu";
+      };
+      menuBtn.addEventListener("click", () => setMenu(!top.classList.contains("open")));
+      document.querySelectorAll("#nav-wrap a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+
+      /* ---------- Transição entre seções ----------
+         Saltos longos: a cortina cobre a tela ("avançando" ou "voltando" a fita), a página
+         pula por baixo e a cortina continua no mesmo sentido. Saltos curtos: só rolagem suave. */
+      const curtain = $("curtain"), curtainMode = $("curtain-mode"), curtainLabel = $("curtain-label");
+      const NAMES = { "": "Início", formatos: "O que digitalizamos", "como-funciona": "Como funciona", orcamento: "Preços", duvidas: "Dúvidas", "sim-alert": "Seu orçamento" };
+      const EASE_IO = "cubic-bezier(0.77, 0, 0.175, 1)";
+      let transitioning = false;
+
+      function targetY(el) {
+        if (!el) return 0;
+        const headH = top.offsetHeight;
+        const gap = el.id === "sim-alert" ? 24 : 0; // um respiro acima do aviso
+        return clamp(el.getBoundingClientRect().top + window.scrollY - headH - gap, 0, maxScroll());
+      }
+      function goTo(hash, onDone) {
+        const id = hash.slice(1);
+        const el = id ? document.getElementById(id) : null;
+        if (id && !el) return;
+        const y = targetY(el);
+        const dist = Math.abs(y - window.scrollY);
+        const focusTarget = () => { if (el) { el.setAttribute("tabindex", "-1"); el.focus({ preventScroll: true }); } };
+        if (history.pushState) history.pushState(null, "", hash === "#" ? location.pathname : hash);
+
+        if (!curtain.animate || dist < window.innerHeight * 1.2) {
+          scrollToY(y, { immediate: reduced() });
+          if (onDone) setTimeout(onDone, reduced() ? 0 : 700); else focusTarget();
+          return;
+        }
+        const soft = reduced(); // versão suave: a cortina esmaece em vez de varrer a tela
+        transitioning = true;
+        const forward = y > window.scrollY;
+        const max = maxScroll();
+        curtainMode.textContent = `${forward ? "▶▶ Avançando" : "◀◀ Voltando"} · ${fmt(max > 0 ? (y / max) * TAPE_SECONDS : 0)}`;
+        curtainLabel.textContent = NAMES[id] || "Acervo Vivo";
+        curtain.classList.add("is-on");
+        const from = forward ? "inset(100% 0 0 0)" : "inset(0 0 100% 0)";
+        const to = forward ? "inset(0 0 100% 0)" : "inset(100% 0 0 0)";
+        const coverIn = soft ? [{ clipPath: "inset(0 0 0 0)", opacity: 0 }, { clipPath: "inset(0 0 0 0)", opacity: 1 }] : [{ clipPath: from }, { clipPath: "inset(0 0 0 0)" }];
+        const coverOut = soft ? [{ clipPath: "inset(0 0 0 0)", opacity: 1 }, { clipPath: "inset(0 0 0 0)", opacity: 0 }] : [{ clipPath: "inset(0 0 0 0)" }, { clipPath: to }];
+        curtain.animate(coverIn, { duration: soft ? 300 : 480, easing: soft ? "ease" : EASE_IO, fill: "forwards" })
+          .finished.then(() => {
+            scrollToY(targetY(el), { immediate: true });
+            onScroll();
+            return new Promise((r) => setTimeout(r, 160));
+          })
+          .then(() => curtain.animate(coverOut, { duration: soft ? 400 : 560, easing: soft ? "ease" : EASE_IO, fill: "forwards" }).finished)
+          .then(() => { curtain.classList.remove("is-on"); transitioning = false; if (onDone) onDone(); else focusTarget(); });
+        curtainLabel.animate(
+          [{ opacity: 0, transform: `translateY(${soft ? 0 : forward ? 24 : -24}px) rotate(-2deg)` }, { opacity: 1, transform: "translateY(0) rotate(-2deg)" }],
+          { duration: 520, delay: 160, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "backwards" }
+        );
+      }
+      document.addEventListener("click", (e) => {
+        const a = e.target.closest("a");
+        if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        const href = a.getAttribute("href");
+        if (!href || href.charAt(0) !== "#") return;
+        e.preventDefault();
+        if (transitioning) return;
+        setMenu(false);
+        goTo(href);
+      });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && top.classList.contains("open")) { setMenu(false); menuBtn.focus(); } });
+
+      /* ---------- WhatsApp direto ---------- */
+      document.querySelectorAll(".js-wa-direct").forEach((a) => {
+        // Cada link abre a conversa de um jeito (texto no atributo data-msg do próprio link)
+        a.href = waLink(a.dataset.msg || "Olá! Vim pelo site da Acervo Vivo e queria conversar sobre a digitalização das minhas fitas.");
+        a.target = "_blank"; a.rel = "noopener";
+      });
+
+      /* ---------- Revelação por rolagem (uma vez) ---------- */
+      const revealEls = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); }
+          });
+        }, { rootMargin: "0px 0px -10% 0px", threshold: 0.12 });
+        revealEls.forEach((el) => io.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add("is-in"));
+      }
+
+      /* ---------- Player antes/depois ---------- */
+      const screen = $("screen"), scrub = $("scrub"), layerB = $("layer-before"), divider = $("divider");
+      const media = $("media"), tracking = $("tracking"), tc = $("osd-tc");
+      const imgA = $("img-after"), imgB = $("img-before");
+      let userTouched = false, sweepRAF = 0;
+
+      function setPos(v) {
+        layerB.style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+        divider.style.left = v + "%";
+      }
+      const stopSweep = () => { userTouched = true; cancelAnimationFrame(sweepRAF); };
+      scrub.addEventListener("input", () => { stopSweep(); setPos(+scrub.value); });
+      scrub.addEventListener("pointerdown", () => { stopSweep(); screen.classList.add("is-dragging"); });
+      ["pointerup", "pointercancel", "blur"].forEach((ev) => scrub.addEventListener(ev, () => screen.classList.remove("is-dragging")));
+      scrub.addEventListener("keydown", stopSweep);
+      setPos(50);
+
+      // Explicação, uma única vez: a cortina vai e volta para mostrar que dá pra arrastar.
+      const easeInOut = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      function sweep() {
+        if (userTouched || reduced()) return;
+        const keys = [50, 22, 78, 50], seg = 700;
+        const start = performance.now();
+        const step = (now) => {
+          if (userTouched) return;
+          const t = now - start, i = Math.floor(t / seg);
+          if (i >= keys.length - 1) { setPos(50); scrub.value = 50; return; }
+          const v = keys[i] + (keys[i + 1] - keys[i]) * easeInOut((t % seg) / seg);
+          setPos(v); scrub.value = Math.round(v);
+          sweepRAF = requestAnimationFrame(step);
+        };
+        sweepRAF = requestAnimationFrame(step);
+      }
+      if ("IntersectionObserver" in window) {
+        const pio = new IntersectionObserver((entries) => {
+          if (entries[0].isIntersecting) { pio.disconnect(); whenReady(() => setTimeout(sweep, 1500)); }
+        }, { threshold: 0.6 });
+        pio.observe(screen);
+      }
+
+      // Contador da fita rodando (pausa quando a aba está escondida)
+      let tcSeconds = 0;
+      const parseTc = (s) => s.split(":").reduce((acc, n) => acc * 60 + parseInt(n, 10), 0);
+      tcSeconds = parseTc(tc.textContent);
+      setInterval(() => { if (!document.hidden) { tcSeconds += 1; tc.textContent = fmt(tcSeconds); } }, 1000);
+
+      // Troca de fita: faixa de tracking + desfoque, como apertar PLAY numa fita nova
+      const tapes = document.querySelectorAll(".tape");
+      let swapToken = 0;
+      tapes.forEach((tape) => {
+        const preload = () => { if (!tape._pre) { tape._pre = new Image(); tape._pre.src = tape.dataset.img; } };
+        tape.addEventListener("pointerenter", preload, { once: true });
+        tape.addEventListener("focus", preload, { once: true });
+        tape.addEventListener("click", () => {
+          if (tape.getAttribute("aria-pressed") === "true") return;
+          tapes.forEach((t) => t.setAttribute("aria-pressed", "false"));
+          tape.setAttribute("aria-pressed", "true");
+          const token = ++swapToken;
+          const next = new Image(); next.src = tape.dataset.img;
+          const ready = next.decode ? next.decode().catch(() => {}) : Promise.resolve();
+          ready.then(() => {
+            if (token !== swapToken) return; // clique rápido em outra fita: só a última vence
+            imgA.src = tape.dataset.img; imgB.src = tape.dataset.img;
+            imgA.style.visibility = imgB.style.visibility = "";
+            imgA.alt = tape.dataset.title + ", versão digitalizada";
+            $("osd-date").textContent = tape.dataset.date;
+            $("player-title").textContent = tape.dataset.title;
+            tcSeconds = parseTc(tape.dataset.tc || "0:00:00"); tc.textContent = fmt(tcSeconds);
+            if (canAnimate(media)) {
+              media.getAnimations().forEach((a) => a.cancel());
+              media.animate(
+                [{ filter: "blur(6px) saturate(.5)", opacity: 0.55, transform: "scale(1.025)" }, { filter: "blur(0) saturate(1)", opacity: 1, transform: "scale(1)" }],
+                { duration: 460, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+              );
+              tracking.animate(
+                [{ transform: "translateY(-120%)", opacity: 0.9 }, { transform: "translateY(650%)", opacity: 0 }],
+                { duration: 420, easing: "cubic-bezier(0.77, 0, 0.175, 1)" }
+              );
+              $("player-title").animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "ease-out" });
+            }
+          });
+        });
+      });
+      [imgA, imgB].forEach((img) => img.addEventListener("error", () => { img.style.visibility = "hidden"; }));
+
+      /* ---------- Calculadora ---------- */
+      const inputs = { vhs: $("qty-vhs"), vinil: $("qty-vinil"), cassete: $("qty-cassete") };
+      const rows = { vhs: $("row-vhs"), vinil: $("row-vinil"), cassete: $("row-cassete") };
+      const nameIn = $("client-name"), nameGroup = $("group-client-name");
+      const phoneIn = $("client-phone"), phoneGroup = $("group-client-phone");
+      const locIn = $("client-location");
+      const pendrive = $("opt-pendrive"), pendriveTag = $("pendrive-tag");
+      const nudge = $("nudge"), meterFill = $("meter-fill"), marks = $("meter-marks").children;
+      const totalEl = $("summary-total");
+      const waBtn = $("whatsapp-quote-btn");
+      const waFloat = $("wa-float"), waFloatText = $("wa-float-text");
+      const simAlert = $("sim-alert"), simAlertText = $("sim-alert-text");
+
+      const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      const plural = (n) => `${n} ${n === 1 ? "item" : "itens"}`;
+
+      function formatPhone(value) {
+        const d = value.replace(/\D/g, "").slice(0, 11);
+        if (!d.length) return "";
+        if (d.length <= 2) return `(${d}`;
+        if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+        if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+        return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+      }
+      function qty(input) {
+        let v = parseInt(input.value, 10);
+        if (isNaN(v) || v < 0) v = 0;
+        if (v > 500) v = 500;
+        input.value = v;
+        return v;
+      }
+
+      let lastTotal = null, lastFinal = 0;
+      function update() {
+        const q = { vhs: qty(inputs.vhs), vinil: qty(inputs.vinil), cassete: qty(inputs.cassete) };
+        Object.keys(rows).forEach((k) => rows[k].classList.toggle("has-qty", q[k] > 0));
+
+        const total = q.vhs + q.vinil + q.cassete;
+        const subtotal = q.vhs * CONFIG.prices.vhs + q.vinil * CONFIG.prices.vinil + q.cassete * CONFIG.prices.cassete;
+        const rate = total >= 10 ? 0.25 : total >= 5 ? 0.15 : 0;
+        const discount = subtotal * rate;
+        const pendriveFree = total >= 10;
+        const wantsPendrive = pendrive.checked;
+        const pendriveCost = wantsPendrive && !pendriveFree ? CONFIG.prices.pendrive : 0;
+        const final = subtotal - discount + pendriveCost;
+
+        pendriveTag.textContent = pendriveFree ? "grátis no lote de 10+" : `+ ${brl(CONFIG.prices.pendrive)}`;
+        pendriveTag.classList.toggle("free", pendriveFree);
+
+        meterFill.style.transform = `scaleX(${Math.min(total, 10) / 10})`;
+        marks[1].classList.toggle("is-on", total >= 5);
+        marks[2].classList.toggle("is-on", total >= 10);
+        nudge.classList.toggle("unlocked", total >= 5);
+        if (total === 0) nudge.textContent = "Escolha acima quantas fitas ou discos você tem.";
+        else if (total < 5) nudge.innerHTML = `Faltam <strong>${plural(5 - total)}</strong> para ganhar 15% de desconto.`;
+        else if (total < 10) nudge.innerHTML = `15% de desconto aplicado. Com mais <strong>${plural(10 - total)}</strong>, vira 25% e pendrive grátis.`;
+        else nudge.innerHTML = `<strong>Desconto máximo:</strong> 25% e pendrive grátis.`;
+
+        $("summary-count").textContent = `Subtotal (${plural(total)})`;
+        $("summary-subtotal").textContent = brl(subtotal);
+        $("summary-discount-row").hidden = discount <= 0;
+        $("summary-discount-label").textContent = `Desconto do lote (${Math.round(rate * 100)}%)`;
+        $("summary-discount-value").textContent = `− ${brl(discount)}`;
+        $("summary-pendrive-row").hidden = !wantsPendrive;
+        $("summary-pendrive-value").textContent = pendriveFree ? "grátis" : brl(pendriveCost);
+
+        const totalText = brl(final);
+        if (lastTotal !== null && totalText !== lastTotal && canAnimate(totalEl)) {
+          // Valor novo "assenta" no lugar: 220ms, rápido o bastante para cliques seguidos
+          const dir = final > lastFinal ? 1 : -1;
+          totalEl.getAnimations().forEach((a) => a.cancel());
+          totalEl.animate(
+            [{ transform: `translateY(${dir * 8}px)`, filter: "blur(3px)", opacity: 0.4 }, { transform: "none", filter: "blur(0)", opacity: 1 }],
+            { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+          );
+        }
+        totalEl.textContent = totalText;
+        lastTotal = totalText; lastFinal = final;
+
+        const lines = [
+          "*ORÇAMENTO PELO SITE*", "",
+          `*Nome:* ${nameIn.value.trim() || "não informado"}`,
+          `*WhatsApp:* ${phoneIn.value.trim() || "não informado"}`,
+          `*Bairro/cidade:* ${locIn.value.trim() || "não informado"}`, ""
+        ];
+        if (total === 0) {
+          lines.push("Olá! Quero um orçamento para digitalizar fitas e discos.");
+        } else {
+          lines.push("*Itens:*");
+          if (q.vhs) lines.push(`• ${q.vhs}x fita de vídeo`);
+          if (q.vinil) lines.push(`• ${q.vinil}x disco de vinil`);
+          if (q.cassete) lines.push(`• ${q.cassete}x fita cassete`);
+          lines.push(`• Entrega: ${wantsPendrive ? (pendriveFree ? "link + pendrive grátis" : "link + pendrive") : "link"}`);
+          if (rate) lines.push(`• Desconto: ${Math.round(rate * 100)}%`);
+          lines.push(`• *Total estimado:* ${brl(final)}`);
+        }
+        waBtn.href = waLink(lines.join("\n"));
+
+        // Botão verde: mostra que vai enviar o orçamento quando ele já está pronto
+        const ready = quoteReady();
+        waFloatText.textContent = ready ? "Enviar orçamento" : "WhatsApp";
+        waFloat.setAttribute("aria-label", ready ? "Enviar orçamento pelo WhatsApp" : "Montar e enviar orçamento pelo WhatsApp");
+        if (ready) simAlert.hidden = true;
+      }
+
+      function quoteReady() {
+        return nameIn.value.trim().length >= 2 && phoneIn.value.replace(/\D/g, "").length >= 10;
+      }
+      function flagError(group, input) {
+        group.classList.add("has-error");
+        group.classList.remove("shake"); void group.offsetWidth; group.classList.add("shake");
+        input.focus({ preventScroll: true });
+      }
+      function flagMissing() {
+        const nameOk = nameIn.value.trim().length >= 2;
+        const phoneOk = phoneIn.value.replace(/\D/g, "").length >= 10;
+        if (!nameOk && !phoneOk) simAlertText.textContent = "Escreva seu nome e WhatsApp aqui embaixo e toque em “Enviar orçamento”. Assim a mensagem já chega pronta, com as fitas e o valor.";
+        else if (!nameOk) simAlertText.textContent = "Só falta o seu nome. Depois é só tocar em “Enviar orçamento”.";
+        else simAlertText.textContent = "Só falta o seu WhatsApp com DDD. Depois é só tocar em “Enviar orçamento”.";
+        simAlert.hidden = false;
+        if (!nameOk) flagError(nameGroup, nameIn);
+        else if (!phoneOk) flagError(phoneGroup, phoneIn);
+        if (!nameOk && !phoneOk) phoneGroup.classList.add("has-error");
+      }
+
+      /* ---------- Botão verde do WhatsApp ----------
+         Orçamento preenchido: envia a mensagem completa. Faltando dados: leva até a calculadora,
+         explica o que falta e coloca o cursor no campo. */
+      waFloat.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (quoteReady()) {
+          update();
+          window.open(waBtn.href, "_blank", "noopener");
+          return;
+        }
+        // O aviso aparece antes do salto, para a página parar com ele e os campos à vista
+        simAlert.hidden = false;
+        const r = document.querySelector(".fields").getBoundingClientRect();
+        const visible = r.top > top.offsetHeight && r.bottom < window.innerHeight;
+        if (visible) flagMissing();
+        else goTo("#sim-alert", flagMissing);
+      });
+      waBtn.addEventListener("click", (e) => {
+        if (nameIn.value.trim().length < 2) { e.preventDefault(); flagError(nameGroup, nameIn); return; }
+        if (phoneIn.value.replace(/\D/g, "").length < 10) { e.preventDefault(); flagError(phoneGroup, phoneIn); }
+      });
+      nameIn.addEventListener("input", () => { if (nameIn.value.trim().length >= 2) nameGroup.classList.remove("has-error"); update(); });
+      phoneIn.addEventListener("input", () => {
+        phoneIn.value = formatPhone(phoneIn.value);
+        if (phoneIn.value.replace(/\D/g, "").length >= 10) phoneGroup.classList.remove("has-error");
+        update();
+      });
+      locIn.addEventListener("input", update);
+      document.querySelectorAll(".stepper button").forEach((btn) => btn.addEventListener("click", () => {
+        const input = $(btn.dataset.target);
+        input.value = Math.max(0, qty(input) + parseInt(btn.dataset.delta, 10));
+        update();
+      }));
+      Object.values(inputs).forEach((i) => i.addEventListener("input", update));
+      pendrive.addEventListener("change", update);
+      update();
+    })();
+  </script>
+</body>
+</html>
